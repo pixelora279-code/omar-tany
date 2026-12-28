@@ -43,14 +43,16 @@ const m=document.getElementById("mat").value;
 const t=Number(document.getElementById("time").value);
 const tool=document.getElementById("tools").value.trim();
 const out=document.getElementById("results");
-const forMaterial=catalog.filter(x=>x.m===m);
-const list=forMaterial.filter(x=>x.t<=t).sort((a,b)=>b.t-a.t).slice(0,3);
-if(!list.length){
-const hint=forMaterial.length?"أقرب فكرة لهذه الخامة تحتاج "+Math.min(...forMaterial.map(x=>x.t))+" دقيقة. اختار وقتًا أطول أو جرّب خامة تانية.":"جرّب اختيار خامة تانية.";
-out.innerHTML='<div class="placeholder"><span>✧</span><h3>مفيش أفكار مناسبة للخامة دي في الوقت المختار</h3><p>'+safe(hint)+'</p></div>';
-return;
-}
-out.innerHTML='<div class="idea-results"><div class="idea-results-head"><h3>أفكار مناسبة ليك ✦</h3><span>'+list.length+' أفكار</span></div>'+list.map((x,i)=>'<article class="idea-card">'+ideaIllustration(x.type)+'<div class="idea-card-content"><h4>'+(i+1)+'. '+safe(x.n)+'</h4><p>'+safe(x.d)+'</p><small>◷ '+x.t+' دقيقة　 •　 '+safe(x.tools+(tool?" • أدواتك: "+tool:""))+'</small><span class="ai-note">رسم توضيحي — ليس صورة لتنفيذ فعلي</span></div></article>').join("")+'</div>';
+const list=catalog.filter(x=>x.m===m&&x.t<=t).sort((a,b)=>b.t-a.t).slice(0,5);
+if(!list.length){const available=catalog.filter(x=>x.m===m);const hint=available.length?"أقرب فكرة تحتاج "+Math.min(...available.map(x=>x.t))+" دقيقة. اختار وقتًا أطول.":"جرّب خامة تانية.";out.innerHTML='<div class="placeholder"><h3>مفيش أفكار مناسبة للوقت المختار</h3><p>'+safe(hint)+'</p></div>';return;}
+const steps={
+"منظم مكتبي متعدد الخانات":["جهّز صندوقًا كرتونيًا نظيفًا وقِس الأدوات.","قسّم الصندوق إلى خانات بقطع كرتون جاهزة.","ثبّت الفواصل بلاصق مناسب واتركها تجف.","جرّب وضع الأدوات وتأكد من ثبات المنظم."],
+"بطاقات تهنئة ثلاثية الطبقات":["اختر ورقة أساس واطوها من المنتصف.","رتّب قصاصات الورق فوقها قبل اللصق.","ألصق الطبقات واترك البطاقة تجف.","اكتب رسالة قصيرة وزيّن الغلاف."],
+"علامة كتاب قماشية":["اختر قصاصة قماش نظيفة بحواف جاهزة.","قصّها إلى شريط مناسب بمساعدة بالغ عند الحاجة.","أضف شريطًا قماشيًا للزينة باستخدام لاصق مناسب.","اتركها تجف ثم جرّبها داخل كتاب."],
+"محطة تنظيم للمذاكرة":["جهّز قاعدة كرتونية نظيفة وثابتة.","كوّن جيوبًا ورقية وحامل أقلام من عبوات آمنة مجهزة مسبقًا.","رتّب الأجزاء على القاعدة قبل تثبيتها.","اختبر المحطة بوضع أدوات خفيفة فقط."]
+};
+const fallback=["جهّز الخامات النظيفة والأدوات الآمنة.","رتّب القطع وجرب شكل المشروع قبل التثبيت.","ثبّت الأجزاء باستخدام لاصق مناسب واتركها تجف.","اختبر النتيجة وسجّل ما يمكن تحسينه."];
+out.innerHTML='<div class="idea-results"><div class="idea-results-head"><h3>أفكار مناسبة ليك ✦</h3><span>'+list.length+' أفكار</span></div>'+list.map((x,i)=>'<article class="idea-card">'+ideaIllustration(x.type)+'<div class="idea-card-content"><h4>'+(i+1)+'. '+safe(x.n)+'</h4><p>'+safe(x.d)+'</p><small>◷ '+x.t+' دقيقة　 •　 '+safe(x.tools+(tool?" • أدواتك: "+tool:""))+'</small><details class="idea-steps"><summary>اعرف خطوات التنفيذ</summary><ol>'+(steps[x.n]||fallback).map(z=>'<li>'+safe(z)+'</li>').join("")+'</ol></details><span class="ai-note">رسم توضيحي — ليس صورة لتنفيذ فعلي</span></div></article>').join("")+'</div>';
 }
 document.getElementById("generate").addEventListener("click",()=>{makeIdeas();document.getElementById("results").scrollIntoView({behavior:"smooth",block:"nearest"});toast("تم تحديث الاقتراحات ✦")});
 ["mat","time"].forEach(id=>document.getElementById(id).addEventListener("change",makeIdeas));
