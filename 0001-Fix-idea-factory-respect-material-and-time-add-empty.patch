@@ -1,0 +1,48 @@
+From bb7e7dec9124b1e55311b147a8e37b5a3004fb06 Mon Sep 17 00:00:00 2001
+From: PIXELORA <pixelora279@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 06:24:43 +0000
+Subject: [PATCH] Fix idea factory: respect material and time, add empty-state
+ message
+
+---
+ app.js | 20 +++++++++++++++++---
+ 1 file changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/app.js b/app.js
+index 1147529..cff23f4 100644
+--- a/app.js
++++ b/app.js
+@@ -11,13 +11,27 @@ const catalog=[
+ {m:"قماش",n:"علامة كتاب قماشية",t:15,d:"اختر قطعة قماش نظيفة ذات حواف جاهزة وزيّنها بخيط أو شكل بسيط لتكون علامة للكتاب.",tools:"قصاصة قماش، خيط"},
+ {m:"قماش",n:"كيس هدايا قابل لإعادة الاستخدام",t:30,d:"لفّ هدية صغيرة بقطعة قماش نظيفة واربطها بشريط قابل لإعادة الاستخدام.",tools:"قطعة قماش، شريط قماشي"},
+ {m:"علب معدنية آمنة",n:"حامل أقلام مكتبي",t:30,d:"استخدم علبة نظيفة مجهزة مسبقًا وخالية تمامًا من الحواف الحادة، وغلّف سطحها الخارجي.",tools:"علبة آمنة الحواف، ورق تغليف"},
+-{m:"أكثر من خامة",n:"لوحة تنظيم أسبوعية",t:60,d:"اصنع لوحة من الكرتون وأضف بطاقات ورقية قابلة للتغيير لتنظيم مهام الأسرة.",tools:"كرتون، ورق، قصاصات قماش"}
++{m:"أكثر من خامة",n:"لوحة تنظيم أسبوعية",t:60,d:"اصنع لوحة من الكرتون وأضف بطاقات ورقية قابلة للتغيير لتنظيم مهام الأسرة.",tools:"كرتون، ورق، قصاصات قماش"},
++{m:"كرتون",n:"فواصل ترتيب للأدراج",t:15,d:"قص شرائط من كرتون نظيف بمساعدة شخص بالغ، وركّبها متقاطعة داخل الدرج لترتيب الأشياء الصغيرة.",tools:"كرتون نظيف، مقص آمن"},
++{m:"ورق",n:"دفتر ملاحظات منزلي",t:60,d:"اجمع أوراقًا فارغة من جهة واحدة، وسوّ حوافها، ثم اربطها بخيط واصنع لها غلافًا ملونًا.",tools:"أوراق مستعملة، خيط، ألوان"},
++{m:"بلاستيك نظيف",n:"منظم أدوات الرسم",t:60,d:"اجمع عدة عبوات نظيفة آمنة الحواف مجهزة مسبقًا، وثبّتها على قاعدة كرتون وزيّنها.",tools:"عبوات نظيفة، كرتون، لاصق"},
++{m:"قماش",n:"لوحة جيوب قماشية",t:60,d:"ثبّت قطع قماش على لوحة كرتون لتكوين جيوب صغيرة للأوراق والأشياء الخفيفة.",tools:"قصاصات قماش، كرتون، غراء"},
++{m:"علب معدنية آمنة",n:"طقم منظمات للمكتب",t:60,d:"غلّف عدة علب نظيفة آمنة الحواف وثبّتها على قاعدة كرتون لترتيب الأقلام والأدوات.",tools:"علب آمنة الحواف، كرتون، ورق، لاصق"},
++{m:"أكثر من خامة",n:"إطار صور مزيّن",t:30,d:"اصنع إطارًا من الكرتون وزيّنه بقصاصات ورق وقماش لعرض رسمة تحبها.",tools:"كرتون، ورق، قماش، غراء"}
+ ];
+ function projects(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+ function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ function toast(s){let e=document.getElementById("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove("show"),2400)}
+-function makeIdeas(){let m=document.getElementById("mat").value,t=+document.getElementById("time").value,tool=document.getElementById("tools").value.trim();let list=catalog.filter(x=>(x.m===m||m==="أكثر من خامة"&&x.m==="أكثر من خامة")&&x.t<=t);if(!list.length)list=catalog.filter(x=>x.m===m);list=list.slice(0,3);let out=document.getElementById("results");if(!list.length){out.innerHTML='<div class="placeholder"><h3>لسه بنجهز أفكار للخامة دي</h3><p>جرّب خامة تانية أو وقتًا أطول.</p></div>';return}out.innerHTML='<div style="width:100%"><h3 style="color:#174d35">أفكار مناسبة ليك ✦</h3>'+list.map((x,i)=>'<article class="idea-card"><h4>'+(i+1)+'. '+safe(x.n)+'</h4><p>'+safe(x.d)+'</p><small>◷ '+x.t+' دقيقة　 •　 '+safe(x.tools+(tool?" • أدواتك: "+tool:""))+'</small></article>').join("")+'</div>'}
+-document.getElementById("generate").onclick=makeIdeas;
++function makeIdeas(){
++const m=document.getElementById("mat").value,t=+document.getElementById("time").value,tool=document.getElementById("tools").value.trim(),out=document.getElementById("results");
++const forMaterial=catalog.filter(x=>x.m===m);
++const list=forMaterial.filter(x=>x.t<=t).sort((a,b)=>b.t-a.t).slice(0,3);
++if(!list.length){
++const hint=forMaterial.length?"أقرب فكرة لهذه الخامة تحتاج "+Math.min(...forMaterial.map(x=>x.t))+" دقيقة. اختار وقتًا أطول أو خامة تانية.":"جرّب خامة تانية.";
++out.innerHTML='<div class="placeholder"><span>✧</span><h3>مفيش أفكار مناسبة للخامة دي في الوقت المختار</h3><p>'+hint+'</p></div>';return}
++out.innerHTML='<div style="width:100%"><h3 style="color:#174d35">أفكار مناسبة ليك ✦</h3>'+list.map((x,i)=>'<article class="idea-card"><h4>'+(i+1)+'. '+safe(x.n)+'</h4><p>'+safe(x.d)+'</p><small>◷ '+x.t+' دقيقة　 •　 '+safe(x.tools+(tool?" • أدواتك: "+tool:""))+'</small></article>').join("")+'</div>'}
++document.getElementById("generate").addEventListener("click",()=>{makeIdeas();document.getElementById("results").scrollIntoView({behavior:"smooth",block:"nearest"});toast("تم تحديث الاقتراحات ✦")});
++["mat","time"].forEach(id=>document.getElementById(id).addEventListener("change",makeIdeas));
+ document.querySelectorAll(".material").forEach(b=>b.onclick=()=>{document.querySelectorAll(".material").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");document.getElementById("mat").value=b.dataset.m;document.getElementById("pmat").value=b.dataset.m;document.getElementById("ideas").scrollIntoView({behavior:"smooth"});makeIdeas()});
+ function render(){let list=projects(),grid=document.getElementById("galleryGrid");grid.querySelectorAll(".userProject").forEach(x=>x.remove());document.getElementById("empty").hidden=list.length>0;list.slice().reverse().forEach(p=>{let a=document.createElement("article");a.className="userProject";a.innerHTML='<div class="art">🌱<small>'+safe(p.material)+'</small></div><div class="cardbody"><i>مشروع محفوظ على جهازك</i><h3>'+safe(p.name)+'</h3><p>'+safe(p.desc)+'</p><p>بواسطة: '+safe(p.creator||"مبدع")+'</p><button class="delete" data-id="'+p.id+'">حذف من هذا الجهاز</button></div>';grid.prepend(a)});grid.querySelectorAll(".delete").forEach(b=>b.onclick=()=>{localStorage.setItem(KEY,JSON.stringify(projects().filter(p=>p.id!==b.dataset.id)));render();toast("تم حذف المشروع من هذا الجهاز.")});let weight=list.reduce((s,p)=>s+(+p.weight||0),0);document.getElementById("count").textContent=list.length;document.getElementById("kg").textContent=weight.toFixed(1)+" كجم";document.getElementById("types").textContent=new Set(list.map(p=>p.material)).size}
+ document.getElementById("projectForm").onsubmit=e=>{e.preventDefault();let p={id:String(Date.now()),name:document.getElementById("pname").value.trim(),material:document.getElementById("pmat").value,desc:document.getElementById("pdesc").value.trim(),weight:document.getElementById("weight").value,creator:document.getElementById("creator").value.trim()};let all=projects();all.push(p);localStorage.setItem(KEY,JSON.stringify(all));e.target.reset();document.getElementById("message").textContent="اتحفظ مشروعك على الجهاز بنجاح. تقدر تشوفه في معرض المبدعين.";render();toast("مشروعك بقى له عُمْر تاني!");document.getElementById("gallery").scrollIntoView({behavior:"smooth"})};
+-- 
+2.43.0
+
