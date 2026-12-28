@@ -15,7 +15,13 @@ const catalog=[
 {m:"علب معدنية آمنة",n:"حامل أقلام مكتبي",t:30,type:"metal",d:"استخدم علبة نظيفة أزال شخص بالغ حوافها الحادة وجهّزها مسبقًا، ثم غلّف سطحها الخارجي للزينة.",tools:"علبة مجهزة وآمنة الحواف، ورق تغليف"},
 {m:"علب معدنية آمنة",n:"وعاء ديكور للزهور الورقية",t:30,type:"metal",d:"زيّن علبة معدنية نظيفة ومجهزة مسبقًا لتصبح وعاءً للزهور الورقية أو أدوات الرسم الخفيفة.",tools:"علبة مجهزة وآمنة الحواف، ألوان، ورق"},
 {m:"أكثر من خامة",n:"محطة تنظيم للمذاكرة",t:60,type:"mix",d:"ادمج قاعدة كرتونية مع جيوب ورقية وحامل أقلام من عبوة نظيفة لتجهيز ركن مذاكرة مرتب.",tools:"كرتون، ورق، عبوة نظيفة آمنة"},
-{m:"أكثر من خامة",n:"لوحة ذكريات عائلية",t:60,type:"mix",d:"اصنع لوحة من الكرتون وزيّنها بإطارات ورقية وشرائط قماشية لعرض رسومات أو بطاقات العائلة.",tools:"كرتون، ورق، قصاصات قماش"}
+{m:"أكثر من خامة",n:"لوحة ذكريات عائلية",t:60,type:"mix",d:"اصنع لوحة من الكرتون وزيّنها بإطارات ورقية وشرائط قماشية لعرض رسومات أو بطاقات العائلة.",tools:"كرتون، ورق، قصاصات قماش"},
+{m:"كرتون",n:"فواصل ترتيب للأدراج",t:15,type:"cardboard",d:"استخدم شرائط كرتون مجهزة مسبقًا بمقاسات الدرج لتقسيمه إلى مساحات صغيرة منظمة.",tools:"كرتون نظيف، لاصق آمن"},
+{m:"ورق",n:"دفتر ملاحظات منزلي",t:60,type:"paper",d:"اجمع أوراقًا نظيفة مستخدمة من جهة واحدة، رتّبها في حجم موحد، وأضف غلافًا ورقيًا ملونًا.",tools:"أوراق مستعملة، غلاف ورقي، مشبك ورقي آمن"},
+{m:"بلاستيك نظيف",n:"منظم أدوات الرسم",t:60,type:"plastic",d:"رتّب عبوات نظيفة مجهزة مسبقًا بحواف آمنة على قاعدة كرتونية لتجميع أدوات الرسم.",tools:"عبوات نظيفة آمنة الحواف، كرتون، لاصق"},
+{m:"قماش",n:"لوحة جيوب قماشية",t:60,type:"fabric",d:"ثبّت قصاصات قماش ذات حواف جاهزة على قاعدة كرتونية لتكوين جيوب للأوراق والأشياء الخفيفة.",tools:"قصاصات قماش، كرتون، لاصق مناسب"},
+{m:"علب معدنية آمنة",n:"طقم منظمات للمكتب",t:60,type:"metal",d:"زيّن علبًا معدنية نظيفة جهّز شخص بالغ حوافها مسبقًا، وثبّتها على قاعدة لترتيب الأدوات الخفيفة.",tools:"علب آمنة الحواف مجهزة مسبقًا، كرتون، ورق تغليف"},
+{m:"أكثر من خامة",n:"إطار صور مزيّن",t:30,type:"mix",d:"كوّن إطارًا خفيفًا من الكرتون وزيّنه بقصاصات ورق وقماش لعرض رسمة أو صورة.",tools:"كرتون، ورق، قصاصات قماش، لاصق"}
 ];
 function ideaIllustration(type){
 const art={
@@ -32,8 +38,22 @@ return '<svg class="idea-visual" viewBox="0 0 280 220" role="img" aria-label="ر
 function projects(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){let e=document.getElementById("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove("show"),2400)}
-function makeIdeas(){let m=document.getElementById("mat").value,t=+document.getElementById("time").value,tool=document.getElementById("tools").value.trim();let list=catalog.filter(x=>x.m===m&&x.t<=t);if(!list.length){list=catalog.filter(x=>x.m===m).slice(0,1)}let out=document.getElementById("results");if(!list.length){out.innerHTML='<div class="placeholder"><h3>لسه بنجهز أفكار للخامة دي</h3><p>جرّب خامة تانية أو وقتًا أطول.</p></div>';return}out.innerHTML='<div class="idea-results"><div class="idea-results-head"><h3>أفكار مناسبة ليك ✦</h3><span>'+list.length+' أفكار</span></div>'+list.map((x,i)=>'<article class="idea-card">'+ideaIllustration(x.type)+'<div class="idea-card-content"><h4>'+(i+1)+'. '+safe(x.n)+'</h4><p>'+safe(x.d)+'</p><small>◷ '+x.t+' دقيقة　 •　 '+safe(x.tools+(tool?" • أدواتك: "+tool:""))+'</small><span class="ai-note">رسم توضيحي — ليس صورة لتنفيذ فعلي</span></div></article>').join("")+'</div>'}
-document.getElementById("generate").onclick=makeIdeas;
+function makeIdeas(){
+const m=document.getElementById("mat").value;
+const t=Number(document.getElementById("time").value);
+const tool=document.getElementById("tools").value.trim();
+const out=document.getElementById("results");
+const forMaterial=catalog.filter(x=>x.m===m);
+const list=forMaterial.filter(x=>x.t<=t).sort((a,b)=>b.t-a.t).slice(0,3);
+if(!list.length){
+const hint=forMaterial.length?"أقرب فكرة لهذه الخامة تحتاج "+Math.min(...forMaterial.map(x=>x.t))+" دقيقة. اختار وقتًا أطول أو جرّب خامة تانية.":"جرّب اختيار خامة تانية.";
+out.innerHTML='<div class="placeholder"><span>✧</span><h3>مفيش أفكار مناسبة للخامة دي في الوقت المختار</h3><p>'+safe(hint)+'</p></div>';
+return;
+}
+out.innerHTML='<div class="idea-results"><div class="idea-results-head"><h3>أفكار مناسبة ليك ✦</h3><span>'+list.length+' أفكار</span></div>'+list.map((x,i)=>'<article class="idea-card">'+ideaIllustration(x.type)+'<div class="idea-card-content"><h4>'+(i+1)+'. '+safe(x.n)+'</h4><p>'+safe(x.d)+'</p><small>◷ '+x.t+' دقيقة　 •　 '+safe(x.tools+(tool?" • أدواتك: "+tool:""))+'</small><span class="ai-note">رسم توضيحي — ليس صورة لتنفيذ فعلي</span></div></article>').join("")+'</div>';
+}
+document.getElementById("generate").addEventListener("click",()=>{makeIdeas();document.getElementById("results").scrollIntoView({behavior:"smooth",block:"nearest"});toast("تم تحديث الاقتراحات ✦")});
+["mat","time"].forEach(id=>document.getElementById(id).addEventListener("change",makeIdeas));
 document.querySelectorAll(".material").forEach(b=>b.onclick=()=>{document.querySelectorAll(".material").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");document.getElementById("mat").value=b.dataset.m;document.getElementById("pmat").value=b.dataset.m;document.getElementById("ideas").scrollIntoView({behavior:"smooth"});makeIdeas()});
 function render(){let list=projects(),grid=document.getElementById("galleryGrid");grid.querySelectorAll(".userProject").forEach(x=>x.remove());document.getElementById("empty").hidden=list.length>0;list.slice().reverse().forEach(p=>{let a=document.createElement("article");a.className="userProject";a.innerHTML='<div class="art">🌱<small>'+safe(p.material)+'</small></div><div class="cardbody"><i>مشروع محفوظ على جهازك</i><h3>'+safe(p.name)+'</h3><p>'+safe(p.desc)+'</p><p>بواسطة: '+safe(p.creator||"مبدع")+'</p><button class="delete" data-id="'+p.id+'">حذف من هذا الجهاز</button></div>';grid.prepend(a)});grid.querySelectorAll(".delete").forEach(b=>b.onclick=()=>{localStorage.setItem(KEY,JSON.stringify(projects().filter(p=>p.id!==b.dataset.id)));render();toast("تم حذف المشروع من هذا الجهاز.")});let weight=list.reduce((s,p)=>s+(+p.weight||0),0);document.getElementById("count").textContent=list.length;document.getElementById("kg").textContent=weight.toFixed(1)+" كجم";document.getElementById("types").textContent=new Set(list.map(p=>p.material)).size}
 document.getElementById("projectForm").onsubmit=e=>{e.preventDefault();let p={id:String(Date.now()),name:document.getElementById("pname").value.trim(),material:document.getElementById("pmat").value,desc:document.getElementById("pdesc").value.trim(),weight:document.getElementById("weight").value,creator:document.getElementById("creator").value.trim()};let all=projects();all.push(p);localStorage.setItem(KEY,JSON.stringify(all));e.target.reset();document.getElementById("message").textContent="اتحفظ مشروعك على الجهاز بنجاح. تقدر تشوفه في معرض المبدعين.";render();toast("مشروعك بقى له عُمْر تاني!");document.getElementById("gallery").scrollIntoView({behavior:"smooth"})};
