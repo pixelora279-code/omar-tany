@@ -39,11 +39,15 @@ drop:'<path d="M140 35c-20 30-42 49-42 77a42 42 0 0084 0c0-28-22-47-42-77z" fill
 return '<svg viewBox="0 0 280 210" role="img" aria-label="رسم توضيحي"><rect width="280" height="210" rx="15" fill="#edf3e9"/><circle cx="235" cy="38" r="20" fill="#d8e7d3"/>'+(shapes[type]||shapes.web)+'</svg>';
 }
 function renderLibrary(){
-const query=(document.getElementById("projectSearch").value||"").trim().toLowerCase(),cat=document.getElementById("projectCategory").value;
-const list=projects.filter(p=>(cat==="all"||p.cat===cat)&&(!query||(p.title+" "+p.desc+" "+p.materials).toLowerCase().includes(query)));
-const host=document.getElementById("projectLibraryGrid");
-host.innerHTML=list.length?list.map(p=>'<article class="library-card"><div class="library-art">'+art(p.art)+'</div><div class="library-copy"><div class="library-tags"><span>'+esc(p.level)+'</span><span>◷ '+esc(p.time)+'</span></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="materials-line">الخامات: '+esc(p.materials)+'</div><details><summary>شوف خطوات التنفيذ والسلامة</summary><ol>'+p.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p class="safety">تنبيه سلامة: '+esc(p.safety)+'</p></details><p class="tagline">رسم توضيحي للفكرة، وليس صورة لمشروع منفذ.</p></div></article>').join(""):'<div class="placeholder"><h3>ملقيناش مشروع بالمواصفات دي</h3><p>جرّب كلمة بحث أو مجال تاني.</p></div>';
+const query=(document.getElementById("projectSearch").value||"").trim().toLowerCase(),cat=document.getElementById("projectCategory").value,level=document.getElementById("projectLevel").value;
+const list=projects.filter(p=>(cat==="all"||p.cat===cat)&&(level==="all"||p.level===level)&&(!query||(p.title+" "+p.desc+" "+p.materials+" "+p.steps.join(" ")+" "+p.safety).toLowerCase().includes(query)));
+const host=document.getElementById("projectLibraryGrid"),count=document.getElementById("libraryCount");
+count.innerHTML='<strong>'+list.length+'</strong> مشروع من أصل <strong>'+projects.length+'</strong> — افتح بطاقة المشروع لعرض خطوات التنفيذ والسلامة.';
+host.innerHTML=list.length?list.map((p,i)=>'<article class="library-card"><div class="library-art">'+art(p.art)+'<span class="project-number">مشروع '+String(i+1).padStart(2,"0")+'</span></div><div class="library-copy"><div class="library-tags"><span>'+esc(p.level)+'</span><span>◷ '+esc(p.time)+'</span><span>'+({recycle:"إعادة استخدام",arduino:"إلكترونيات تعليمية",science:"علوم وبيئة",community:"حل مجتمعي"}[p.cat]||"مشروع")+'</span></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="materials-line"><b>الخامات المطلوبة:</b> '+esc(p.materials)+'</div><details><summary>افتح خطة التنفيذ ('+p.steps.length+' خطوات)</summary><ol>'+p.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p class="safety"><b>السلامة وحدود الاستخدام:</b> '+esc(p.safety)+'</p></details><p class="tagline">رسم توضيحي تصوري للفكرة، وليس صورة لمشروع منفذ.</p></div></article>').join(""):'<div class="placeholder library-empty"><h3>ملقيناش مشروع بالمواصفات دي</h3><p>جرّب كلمة بحث مختلفة أو غيّر المجال والمستوى.</p><button type="button" class="library-reset" id="emptyReset">عرض كل المشروعات</button></div>';
+const reset=document.getElementById("emptyReset");if(reset)reset.onclick=resetLibrary;
 }
+function resetLibrary(){document.getElementById("projectSearch").value="";document.getElementById("projectCategory").value="all";document.getElementById("projectLevel").value="all";renderLibrary();}
+
 function recommend(){
 const contest=document.getElementById("contestType").value,skill=document.getElementById("skillLevel").value,budget=document.getElementById("budgetLevel").value,time=document.getElementById("projectTime").value;
 const ranked=projects.map(p=>({p,score:(p.matches.includes(contest)?4:0)+(p.skills.includes(skill)?2:0)+(p.budgets.includes(budget)?2:0)+(p.times.includes(time)?2:0)})).filter(x=>x.score>=4).sort((a,b)=>b.score-a.score).slice(0,4);
@@ -54,6 +58,8 @@ host.querySelectorAll("[data-open]").forEach(a=>a.addEventListener("click",()=>{
 document.addEventListener("DOMContentLoaded",()=>{
 document.getElementById("projectSearch").addEventListener("input",renderLibrary);
 document.getElementById("projectCategory").addEventListener("change",renderLibrary);
+document.getElementById("projectLevel").addEventListener("change",renderLibrary);
+document.getElementById("resetLibrary").addEventListener("click",resetLibrary);
 document.getElementById("matchProjects").addEventListener("click",recommend);
 renderLibrary();
 });
