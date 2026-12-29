@@ -1,3 +1,4 @@
+(()=>{
 const projects=[
 {id:"sort",title:"محطة فرز المخلفات",cat:"recycle",level:"مبتدئ",time:"يوم واحد",materials:"كرتون نظيف، علب نظيفة، بطاقات",desc:"نموذج تعليمي لفصل أنواع المخلفات قبل إعادة التدوير.",steps:["حدد ثلاثة أنواع من المخلفات لعرضها.","اصنع حاويات صغيرة من صناديق كرتون نظيفة.","ضع بطاقة واضحة وأمثلة مصورة على كل حاوية.","اختبر النموذج ببطاقات مختلفة وسجل دقة الفرز."],safety:"استخدم خامات نظيفة فقط وابتعد عن المخلفات الطبية أو الكيميائية.",matches:["general","environment","community"],budgets:["low","medium"],times:["short","month"],skills:["beginner","intermediate"],art:"boxes"},
 {id:"plant",title:"ري ذكي لنبات باستخدام Arduino",cat:"arduino",level:"متوسط",time:"أسبوعان",materials:"Arduino، حساس رطوبة تربة، LED، مقاومة مناسبة، أسلاك",desc:"نموذج يقرأ رطوبة التربة ويضيء تنبيهًا عند جفافها، مع تسجيل قراءات حقيقية.",steps:["راجع دليل الحساس واللوحة، ثم اقرأ قيمة الحساس على Serial Monitor.","سجل قراءات تربة جافة ورطبة عدة مرات.","حدد عتبة تجريبية بناءً على بياناتك.","برمج LED ليضيء عندما تقل القراءة عن العتبة.","اختبر النموذج في أكثر من أصيص وقارن النتائج."],safety:"مصدر USB منخفض الجهد فقط. أبعد الإلكترونيات عن الماء ولا توصل كهرباء المنزل. راجع التوصيل مع معلم.",matches:["general","science","environment"],budgets:["kit","medium"],times:["month","long"],skills:["intermediate","advanced"],art:"plant"},
@@ -47,3 +48,4 @@ document.getElementById("projectCategory").addEventListener("change",renderLibra
 document.getElementById("matchProjects").addEventListener("click",recommend);
 renderLibrary();
 });
+})();
